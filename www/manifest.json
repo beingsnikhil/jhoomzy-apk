@@ -1,0 +1,10 @@
+{
+  "name": "Jhoomzy — Live Ride App",
+  "short_name": "Jhoomzy",
+  "description": "Rider & Captain live ride booking app with OSRM road routing, wallet, SOS, and OTP verification.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F6B63",
+  "theme_color": "#0F6B63",
+  "icons": [{ "src": "assets/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
