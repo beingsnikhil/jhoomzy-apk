@@ -4,337 +4,219 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F6B63" />
-  <title>Jhoomzy — Live Ride App (Rider + Captain)</title>
-  <link rel="icon" type="image/png" href="assets/icon.png" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Jhoomzy — Live Ride App</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    :root{--teal:#0F6B63;--teal-dark:#0A4A44;--yellow:#FFC424;--ink:#0B2524;--bg:#F3F7F6;--surface:#fff;--border:#DCE6E4;--muted:#5A706E;--danger:#D93838}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--ink)}
+    .hidden{display:none!important}
+    .app{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;background:var(--surface)}
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+    .brand{display:flex;align-items:center;gap:8px}
+    .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover;background:var(--teal)}
+    .brand strong{font-size:18px;display:block;line-height:1.1}
+    .brand small{font-size:11px;color:var(--teal);font-weight:700}
+    .hdr-actions{display:flex;gap:6px;align-items:center}
+    .pill{background:var(--ink);color:var(--yellow);border:0;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:700}
+    .icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:700}
+    .map-wrap{position:relative;flex:1;min-height:42%}
+    #map{height:100%;width:100%}
+    .fabs{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:500}
+    .fab{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);font-weight:800;font-size:11px}
+    .fab.sos{background:var(--danger);color:#fff}
+    .banner{position:absolute;top:10px;left:10px;right:10px;z-index:500;background:var(--ink);color:#fff;padding:10px 12px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+    .otp{background:var(--yellow);color:var(--ink);padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800}
+    .sheet{background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;padding:12px 14px 16px;box-shadow:0 -10px 30px rgba(11,37,36,.14);max-height:58%;overflow-y:auto;z-index:600}
+    .loc-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+    .loc-box input{width:100%;border:0;background:transparent;padding:6px 0;font-size:14px;font-weight:600;outline:none}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+    .chip{border:1px solid var(--border);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+    .rides{display:grid;gap:7px;margin-bottom:10px}
+    .ride{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1.5px solid var(--border);border-radius:12px}
+    .ride.active{border-color:var(--teal);background:#EDF7F6}
+    .footer{display:flex;gap:8px}
+    select{border:1px solid var(--border);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:12px}
+    .btn{flex:1;height:44px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:14px}
+    .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+    .center{text-align:center;padding:14px 6px}
+    .driver-card{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:12px;border-radius:14px;margin-bottom:10px}
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .actions button{padding:10px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:700;font-size:12px}
+    .modal{position:fixed;inset:0;background:rgba(11,37,36,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+    .modal-card{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:20px;text-align:center}
+    .modal-card input{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:10px;margin:8px 0;font-weight:600}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:12px;z-index:3000}
+  </style>
 </head>
 <body>
-  <!-- Splash Screen -->
-  <div id="splash-screen" class="splash-screen">
-    <div class="splash-card">
-      <img src="assets/logo.png" alt="Jhoomzy Logo" class="splash-logo" />
-      <p class="splash-tagline">Fast, safe &amp; fair rides • Rider &amp; Captain</p>
-      <div class="splash-loader"><span></span></div>
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 style="margin-bottom:6px">Jhoomzy Login</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Demo OTP: <strong id="demo-otp">1234</strong></p>
+      <input id="auth-name" placeholder="Full Name" value="Guest Rider" />
+      <input id="auth-phone" placeholder="10-digit Mobile (+91)" maxlength="10" />
+      <input id="auth-otp" placeholder="Enter 4-digit OTP" maxlength="4" />
+      <button id="btn-login" class="btn" style="width:100%;margin-top:6px">Continue</button>
+      <button id="btn-guest" class="btn sec" style="width:100%;margin-top:8px">Skip (Guest)</button>
     </div>
   </div>
 
-  <!-- Auth / Onboarding Modal -->
-  <div id="auth-overlay" class="auth-overlay hidden">
-    <div class="auth-card">
-      <img src="assets/logo.png" alt="Jhoomzy" class="auth-logo" />
-      <h2>Welcome to Jhoomzy</h2>
-      <p class="auth-sub">Login with Phone OTP to book rides or drive as Captain</p>
-      <div id="auth-step-phone">
-        <label class="field-label">Full Name</label>
-        <input id="auth-name" class="text-input" type="text" placeholder="Enter your name" value="Guest Rider" />
-        <label class="field-label">Mobile Number (+91)</label>
-        <input id="auth-phone" class="text-input" type="tel" maxlength="10" placeholder="98XXXXXXXX" />
-        <button id="btn-send-otp" class="primary-btn full-width">Send OTP</button>
+  <div class="app">
+    <header class="hdr">
+      <div class="brand">
+        <img id="hdr-logo" src="assets/icon.png" alt="J" />
+        <div><strong>Jhoomzy</strong><small id="mode-lbl">Rider Mode</small></div>
       </div>
-      <div id="auth-step-otp" class="hidden">
-        <p class="otp-hint">Demo OTP: <strong id="demo-otp-code">1234</strong></p>
-        <input id="auth-otp-input" class="text-input otp-input" type="text" maxlength="4" placeholder="Enter 4-digit OTP" />
-        <button id="btn-verify-otp" class="primary-btn full-width">Verify &amp; Continue</button>
-        <button id="btn-back-phone" class="link-btn">Change Number</button>
-      </div>
-      <button id="btn-skip-auth" class="link-btn">Continue as Guest</button>
-    </div>
-  </div>
-
-  <!-- Main App Shell -->
-  <div id="app" class="app-shell">
-    <!-- Top Header -->
-    <header class="app-header">
-      <div class="brand-wrap">
-        <img src="assets/icon.png" alt="Jhoomzy" class="brand-icon" />
-        <div class="brand-text">
-          <span class="brand-name">Jhoomzy</span>
-          <small id="mode-subtitle" class="brand-sub">Rider Mode</small>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button id="btn-mode-toggle" class="mode-pill" title="Switch Rider / Captain Mode">
-          Switch to Captain
-        </button>
-        <button id="btn-wallet" class="icon-btn" aria-label="Wallet" title="Jhoomzy Wallet">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01M2 10h20"/></svg>
-        </button>
-        <button id="btn-menu" class="icon-btn" aria-label="Menu" title="Profile, History &amp; Support">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
+      <div class="hdr-actions">
+        <button id="btn-mode" class="pill">Captain Mode</button>
+        <button id="btn-wallet" class="icon-btn">₹</button>
+        <button id="btn-auth-open" class="icon-btn">👤</button>
       </div>
     </header>
 
-    <!-- Live Interactive Map -->
-    <main class="map-stage">
+    <div class="map-wrap">
       <div id="map"></div>
-
-      <!-- Floating Map Controls -->
-      <div class="map-controls">
-        <button id="btn-locate" class="map-fab" title="Center on my GPS">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
-        </button>
-        <button id="btn-sos" class="map-fab sos-fab" title="Emergency SOS (112) &amp; Trusted Contacts">SOS</button>
+      <div id="trip-banner" class="banner hidden">
+        <div><span class="otp">OTP <span id="trip-otp">4829</span></span> <strong id="trip-status" style="margin-left:6px">Arriving</strong></div>
+        <strong id="trip-eta">3 min</strong>
       </div>
-
-      <!-- Active Trip Banner -->
-      <div id="live-trip-banner" class="live-trip-banner hidden">
-        <div class="trip-banner-left">
-          <span class="otp-badge">OTP: <strong id="trip-otp">4829</strong></span>
-          <div class="trip-banner-text">
-            <span id="trip-status-title">Driver arriving</span>
-            <small id="trip-status-sub">OSRM live route • ETA updating</small>
-          </div>
-        </div>
-        <div class="trip-banner-eta" id="trip-eta-pill">3 min</div>
+      <div class="fabs">
+        <button id="btn-gps" class="fab">GPS</button>
+        <button id="btn-sos" class="fab sos">SOS</button>
       </div>
+    </div>
 
-      <!-- Captain Online Pill -->
-      <div id="captain-status-bar" class="captain-status-bar hidden">
-        <span id="captain-live-dot" class="dot-live offline"></span>
-        <span id="captain-status-text">Offline • Tap Go Online to accept rides</span>
-      </div>
-    </main>
-
-    <!-- Bottom Sheet -->
-    <section id="bottom-sheet" class="bottom-sheet">
-      <div class="sheet-handle"></div>
-
-      <!-- ==================== RIDER VIEWS ==================== -->
-      <div id="view-booking" class="sheet-view active">
-        <div class="location-inputs">
-          <div class="input-row">
-            <span class="pin-dot pickup-dot"></span>
-            <input type="text" id="pickup-input" placeholder="Pickup location" value="Vasai Road Station (W)" autocomplete="off" />
-          </div>
-          <div class="input-divider"></div>
-          <div class="input-row">
-            <span class="pin-dot drop-dot"></span>
-            <input type="text" id="drop-input" placeholder="Where to?" autocomplete="off" />
-          </div>
-          <div id="suggestions-list" class="suggestions-list hidden"></div>
+    <section class="sheet">
+      <div id="view-rider">
+        <div class="loc-box">
+          <input id="pickup" value="Vasai Road Station (W)" placeholder="Pickup" />
+          <hr style="border:0;border-top:1px solid var(--border)" />
+          <input id="drop" value="Suncity, Vasai West" placeholder="Where to?" />
         </div>
-
-        <div class="quick-places">
-          <button class="chip" data-dest="Suncity, Vasai West" data-lat="19.3735" data-lng="72.8152">Suncity</button>
-          <button class="chip" data-dest="Vasant Nagri, Vasai East" data-lat="19.3879" data-lng="72.8384">Vasant Nagri</button>
-          <button class="chip" data-dest="Suruchi Beach" data-lat="19.3621" data-lng="72.7966">Suruchi Beach</button>
-          <button class="chip" data-dest="Nallasopara Station" data-lat="19.4178" data-lng="72.8189">Nallasopara</button>
-          <button class="chip" data-dest="D-Mart, Vasai West" data-lat="19.3792" data-lng="72.8185">D-Mart</button>
+        <div class="chips">
+          <button class="chip" data-lat="19.3735" data-lng="72.8152" data-n="Suncity, Vasai West">Suncity</button>
+          <button class="chip" data-lat="19.3879" data-lng="72.8384" data-n="Vasant Nagri">Vasant Nagri</button>
+          <button class="chip" data-lat="19.3621" data-lng="72.7966" data-n="Suruchi Beach">Suruchi Beach</button>
+          <button class="chip" data-lat="19.4178" data-lng="72.8189" data-n="Nallasopara">Nallasopara</button>
         </div>
-
-        <div class="section-label">
-          <span>Choose your ride</span>
-          <span id="route-meta" class="route-meta">Calculating road route...</span>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px">
+          <span>Select Ride</span><span id="route-info" style="color:var(--teal)">3.1 km • 11 min</span>
         </div>
-
-        <div id="ride-options" class="ride-options"></div>
-
-        <div class="fare-note">
-          <span>Cancellation fee: ₹20 after 2 mins of driver dispatch.</span>
-          <span id="wallet-inline">Wallet: ₹500</span>
-        </div>
-
-        <div class="booking-footer">
-          <select id="payment-method" class="payment-select" aria-label="Payment method">
-            <option value="UPI">UPI (Intent / GPay)</option>
-            <option value="Jhoomzy Wallet">Jhoomzy Wallet</option>
-            <option value="Cash">Cash</option>
-          </select>
-          <button id="btn-book-ride" class="primary-btn">Book Jhoomzy Auto</button>
+        <div id="rides" class="rides"></div>
+        <div class="footer">
+          <select id="pay-mode"><option>UPI</option><option>Wallet</option><option>Cash</option></select>
+          <button id="btn-book" class="btn">Book Jhoomzy Auto</button>
         </div>
       </div>
 
-      <!-- STEP 2: Searching -->
-      <div id="view-searching" class="sheet-view hidden">
-        <div class="searching-box">
-          <div class="radar-ring">
-            <img src="assets/icon.png" alt="Searching" />
-          </div>
-          <h3>Finding your Jhoomzy driver...</h3>
-          <p id="searching-sub">Matching nearest captains via live road routing</p>
-          <button id="btn-cancel-search" class="secondary-btn">Cancel Request (Free)</button>
-        </div>
+      <div id="view-search" class="center hidden">
+        <h3 style="margin-bottom:6px">Finding nearest Captain...</h3>
+        <button id="btn-cancel-search" class="btn sec" style="margin-top:8px">Cancel</button>
       </div>
 
-      <!-- STEP 3: Active Ride -->
-      <div id="view-active-ride" class="sheet-view hidden">
+      <div id="view-active" class="hidden">
         <div class="driver-card">
-          <div class="driver-avatar" id="driver-avatar">RS</div>
-          <div class="driver-info">
-            <div class="driver-name-row">
-              <strong id="driver-name">Rajesh Sawant</strong>
-              <span class="rating-badge">★ <span id="driver-rating">4.8</span></span>
-            </div>
-            <div class="driver-vehicle" id="driver-vehicle">MH 48 BZ 4412 • Jhoomzy Auto</div>
-          </div>
-          <div class="fare-box">
-            <strong id="active-fare">₹68</strong>
-            <small id="active-payment">UPI</small>
-          </div>
+          <div><strong id="drv-name">Rajesh Sawant ★ 4.8</strong><div style="font-size:12px;color:var(--muted)">MH 48 BZ 4412 • Auto</div></div>
+          <strong id="act-fare">₹68</strong>
         </div>
-
-        <div class="progress-track">
-          <div class="progress-fill" id="ride-progress-fill"></div>
-        </div>
-        <div class="progress-labels">
-          <span id="stage-label-1" class="active">Arriving</span>
-          <span id="stage-label-2">Picked Up</span>
-          <span id="stage-label-3">Completed</span>
-        </div>
-
-        <div class="ride-actions">
-          <button id="btn-call-driver" class="action-btn">📞 Call</button>
-          <button id="btn-share-trip" class="action-btn">🔗 Share Live</button>
-          <button id="btn-pay-upi" class="action-btn upi">💸 Pay UPI</button>
-          <button id="btn-cancel-ride" class="action-btn danger">✕ Cancel</button>
+        <div class="actions">
+          <button id="btn-call">Call</button>
+          <button id="btn-share">Share</button>
+          <button id="btn-cancel-ride" style="color:var(--danger);border-color:#f5caca">Cancel</button>
         </div>
       </div>
 
-      <!-- STEP 4: Completed -->
-      <div id="view-completed" class="sheet-view hidden">
-        <div class="completed-box">
-          <div class="check-circle">✓</div>
-          <h3>You've reached your destination!</h3>
-          <p id="completed-summary">Paid ₹68 via UPI</p>
-          <div class="star-rating" id="star-rating">
-            <button data-star="1">★</button>
-            <button data-star="2">★</button>
-            <button data-star="3">★</button>
-            <button data-star="4">★</button>
-            <button data-star="5">★</button>
-          </div>
-          <button id="btn-new-ride" class="primary-btn full-width">Book Another Ride</button>
-        </div>
-      </div>
-
-      <!-- ==================== CAPTAIN (DRIVER) VIEW ==================== -->
-      <div id="view-captain" class="sheet-view hidden">
-        <div class="captain-header-row">
-          <div>
-            <h3>Captain Dashboard</h3>
-            <p class="muted-small">Today's Earnings: <strong id="captain-earnings">₹0</strong> • <span id="captain-trips">0</span> trips</p>
-          </div>
-          <button id="btn-captain-online" class="primary-btn compact-btn">Go Online</button>
-        </div>
-
-        <div id="captain-idle-box" class="captain-box">
-          <p>Go online to receive incoming ride requests around Vasai West.</p>
-        </div>
-
-        <div id="captain-request-box" class="captain-request hidden">
-          <div class="req-top">
-            <span class="badge-new">NEW REQUEST</span>
-            <strong id="req-fare">₹72</strong>
-          </div>
-          <p id="req-route" class="req-route">Vasai Road Station (W) → Suncity</p>
-          <p id="req-meta" class="muted-small">3.1 km • Cash / UPI</p>
-          <div class="req-btns">
-            <button id="btn-req-decline" class="secondary-btn">Decline</button>
-            <button id="btn-req-accept" class="primary-btn">Accept Ride</button>
-          </div>
-        </div>
-
-        <div id="captain-trip-box" class="captain-request hidden">
-          <div class="req-top">
-            <span class="badge-new active-trip">ACTIVE TRIP</span>
-            <strong id="cap-otp-label">Verify OTP</strong>
-          </div>
-          <p id="cap-trip-route" class="req-route"></p>
-          <div class="otp-verify-row">
-            <input id="cap-otp-input" class="text-input" type="text" maxlength="4" placeholder="Rider 4-digit OTP" />
-            <button id="btn-cap-start" class="primary-btn compact-btn">Start Trip</button>
-          </div>
-          <button id="btn-cap-complete" class="primary-btn full-width hidden">Complete Trip &amp; Collect Fare</button>
-        </div>
+      <div id="view-captain" class="center hidden">
+        <h3 style="margin-bottom:6px">Captain Dashboard</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Earnings: <strong id="cap-earn">₹0</strong></p>
+        <button id="btn-cap-toggle" class="btn" style="width:100%">Go Online</button>
       </div>
     </section>
-
-    <!-- Slide-out Menu Modal (Profile, History, Trusted Contacts, Support, Firebase Config) -->
-    <div id="menu-modal" class="modal-overlay hidden">
-      <div class="modal-sheet">
-        <div class="modal-header">
-          <div>
-            <h3 id="profile-name">Guest Rider</h3>
-            <small id="profile-phone" class="muted-small">Not logged in</small>
-          </div>
-          <button id="btn-close-menu" class="icon-btn">✕</button>
-        </div>
-        <div class="menu-tabs">
-          <button class="tab-btn active" data-tab="tab-history">Rides</button>
-          <button class="tab-btn" data-tab="tab-safety">Safety</button>
-          <button class="tab-btn" data-tab="tab-support">Support</button>
-          <button class="tab-btn" data-tab="tab-sync">Live Sync</button>
-        </div>
-
-        <div id="tab-history" class="tab-panel">
-          <div id="history-list" class="history-list"></div>
-        </div>
-
-        <div id="tab-safety" class="tab-panel hidden">
-          <p class="muted-small" style="margin-bottom:8px;">Trusted contacts automatically receive live trip details when you tap SOS or Share Live.</p>
-          <div class="inline-form">
-            <input id="contact-name" class="text-input" placeholder="Contact Name" />
-            <input id="contact-phone" class="text-input" placeholder="Phone (10 digits)" maxlength="10" />
-            <button id="btn-add-contact" class="primary-btn compact-btn">Add</button>
-          </div>
-          <div id="contacts-list" style="margin-top:10px;"></div>
-        </div>
-
-        <div id="tab-support" class="tab-panel hidden">
-          <p class="muted-small" style="margin-bottom:8px;">Report fare issues, lost items, or driver feedback.</p>
-          <select id="ticket-category" class="text-input" style="margin-bottom:8px;">
-            <option value="Fare Issue">Fare / Cancellation Fee</option>
-            <option value="Lost Item">Lost Item in Vehicle</option>
-            <option value="Safety">Safety Concern</option>
-            <option value="App Bug">App / Payment Issue</option>
-          </select>
-          <textarea id="ticket-message" class="text-input" rows="3" placeholder="Describe your issue..."></textarea>
-          <button id="btn-submit-ticket" class="primary-btn full-width" style="margin-top:8px;">Submit Support Ticket</button>
-          <div id="tickets-list" style="margin-top:10px;"></div>
-        </div>
-
-        <div id="tab-sync" class="tab-panel hidden">
-          <p class="muted-small" style="margin-bottom:8px;">Real-time sync is pre-wired in <code>js/firebase-config.js</code>. Open the repo file and paste your Firebase project keys to enable cross-device Rider ↔ Captain live sync.</p>
-          <div class="info-box">
-            <strong>Status:</strong> <span id="sync-status-label">Local Demo Mode</span>
-          </div>
-          <button id="btn-open-auth" class="secondary-btn full-width" style="margin-top:10px;">Login / Switch Account</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Wallet Modal -->
-    <div id="wallet-modal" class="modal-overlay hidden">
-      <div class="modal-sheet">
-        <div class="modal-header">
-          <h3>Jhoomzy Wallet</h3>
-          <button id="btn-close-wallet" class="icon-btn">✕</button>
-        </div>
-        <div class="wallet-balance-card">
-          <small>Available Balance</small>
-          <h2 id="wallet-balance-text">₹500</h2>
-        </div>
-        <div class="quick-topup">
-          <button class="chip topup-btn" data-amt="100">+ ₹100</button>
-          <button class="chip topup-btn" data-amt="250">+ ₹250</button>
-          <button class="chip topup-btn" data-amt="500">+ ₹500</button>
-        </div>
-        <div id="wallet-ledger" class="history-list" style="margin-top:10px;"></div>
-      </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="toast hidden"></div>
   </div>
 
+  <div id="toast" class="toast hidden"></div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/firebase-config.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    const svgFallback = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="14" fill="#0F6B63"/><circle cx="20" cy="20" r="8" fill="#FFC424"/><path d="M42 14v24a12 12 0 0 1-24 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>');
+    const logoEl = document.getElementById("hdr-logo");
+    logoEl.onerror = () => { logoEl.src = svgFallback; };
+
+    const $ = id => document.getElementById(id);
+    const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),2400); };
+    const showView = id => ["view-rider","view-search","view-active","view-captain"].forEach(v=>$(v).classList.toggle("hidden",v!==id));
+
+    let pickup=[19.3832,72.8311], drop=[19.3735,72.8152], distKm=3.1, selected="auto", wallet=500, capEarn=0, capOnline=false, timer=null;
+    const rides=[
+      {id:"auto",name:"Jhoomzy Auto",eta:"3 min",base:25,per:13},
+      {id:"bike",name:"Jhoomzy Bike",eta:"2 min",base:15,per:8},
+      {id:"mini",name:"Jhoomzy Mini",eta:"5 min",base:45,per:16}
+    ];
+
+    const map = L.map("map",{zoomControl:false}).setView(pickup,14);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19}).addTo(map);
+    const pM=L.marker(pickup).addTo(map), dM=L.marker(drop).addTo(map), line=L.polyline([pickup,drop],{color:"#0F6B63",weight:5}).addTo(map);
+
+    async function calcRoute(){
+      pM.setLatLng(pickup); dM.setLatLng(drop);
+      try{
+        const r = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${pickup[1]},${pickup[0]};${drop[1]},${drop[0]}?overview=full&geometries=geojson`)).json();
+        if(r.routes?.[0]){
+          distKm = Math.max(1,+(r.routes[0].distance/1000).toFixed(1));
+          const min = Math.max(4,Math.round(r.routes[0].duration/60));
+          const coords = r.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+          line.setLatLngs(coords);
+          $("route-info").textContent = `${distKm} km • ${min} min`;
+          map.fitBounds(line.getBounds(),{padding:[35,35]});
+        }
+      }catch{ line.setLatLngs([pickup,drop]); }
+      renderRides();
+    }
+
+    function fare(r){ return Math.round(r.base + r.per*distKm); }
+    function renderRides(){
+      $("rides").innerHTML = rides.map(r=>`<div class="ride ${r.id===selected?"active":""}" data-id="${r.id}"><div><strong>${r.name}</strong><div style="font-size:11px;color:var(--muted)">${r.eta} away</div></div><strong>₹${fare(r)}</strong></div>`).join("");
+      document.querySelectorAll(".ride").forEach(el=>el.onclick=()=>{ selected=el.dataset.id; renderRides(); });
+      const cur=rides.find(r=>r.id===selected);
+      $("btn-book").textContent=`Book ${cur.name} (₹${fare(cur)})`;
+    }
+
+    document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ drop=[+c.dataset.lat,+c.dataset.lng]; $("drop").value=c.dataset.n; calcRoute(); });
+    $("btn-book").onclick=()=>{
+      showView("view-search");
+      timer=setTimeout(()=>{
+        const cur=rides.find(r=>r.id===selected), f=fare(cur), otp=Math.floor(1000+Math.random()*9000);
+        if($("pay-mode").value==="Wallet"){ if(wallet<f){ showView("view-rider"); return toast("Low wallet balance"); } wallet-=f; }
+        $("act-fare").textContent=`₹${f}`; $("trip-otp").textContent=otp; $("trip-banner").classList.remove("hidden");
+        showView("view-active"); toast(`Captain matched! OTP ${otp}`);
+      },1400);
+    };
+    $("btn-cancel-search").onclick=()=>{ clearTimeout(timer); showView("view-rider"); };
+    $("btn-cancel-ride").onclick=()=>{ $("trip-banner").classList.add("hidden"); showView("view-rider"); toast("Ride cancelled"); };
+    $("btn-call").onclick=()=>toast("Calling captain...");
+    $("btn-share").onclick=()=>toast("Live trip link copied");
+    $("btn-sos").onclick=()=>toast("SOS 112 ready");
+    $("btn-wallet").onclick=()=>toast(`Wallet Balance: ₹${wallet}`);
+    $("btn-gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{ pickup=[p.coords.latitude,p.coords.longitude]; $("pickup").value="Current GPS"; calcRoute(); },()=>toast("GPS unavailable"));
+    $("btn-mode").onclick=()=>{
+      const toCap = !$("view-captain").classList.contains("hidden");
+      if(!toCap){ $("mode-lbl").textContent="Captain Mode"; $("btn-mode").textContent="Rider Mode"; showView("view-captain"); }
+      else{ $("mode-lbl").textContent="Rider Mode"; $("btn-mode").textContent="Captain Mode"; showView("view-rider"); }
+    };
+    $("btn-cap-toggle").onclick=()=>{
+      capOnline=!capOnline;
+      $("btn-cap-toggle").textContent = capOnline ? "Go Offline" : "Go Online";
+      if(capOnline){ setTimeout(()=>{ if(!capOnline)return; const f=65+Math.floor(Math.random()*40); capEarn+=f; $("cap-earn").textContent=`₹${capEarn}`; toast(`Completed ride! Earned ₹${f}`); },1800); }
+    };
+    $("btn-auth-open").onclick=()=>{$("auth-modal").classList.remove("hidden")};
+    $("btn-guest").onclick=()=>{$("auth-modal").classList.add("hidden")};
+    $("btn-login").onclick=()=>{
+      if($("auth-otp").value.trim()!==$("demo-otp").textContent) return toast("Wrong OTP");
+      $("auth-modal").classList.add("hidden"); toast(`Welcome ${$("auth-name").value||"Rider"}`);
+    };
+
+    calcRoute();
+  </script>
 </body>
 </html>
